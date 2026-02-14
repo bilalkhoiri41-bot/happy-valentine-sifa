@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untuk Sifa | Valentine 2026</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.4.0/p5.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@300;400&display=swap');
+        
+        body { margin: 0; overflow: hidden; background: #0a0a0a; color: white; font-family: 'Inter', sans-serif; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .special-font { font-family: 'Dancing Script', cursive; }
+        #canvas-container { position: absolute; top: 0; left: 0; z-index: -1; }
+        .heart-beat { animation: beat 1.5s infinite; }
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <main class="h-screen flex items-center justify-center p-6">
+        <div class="glass max-w-lg w-full p-8 rounded-3xl text-center shadow-2xl transition-all hover:border-pink-500/50">
+            <div class="mb-6 text-pink-500 text-5xl heart-beat">❤️</div>
+            
+            <h1 class="special-font text-4xl md:text-5xl mb-4 text-pink-200">Untuk Sifa,</h1>
+            
+            <p class="text-gray-300 leading-relaxed mb-8 italic">
+                "Di antara jutaan koordinat di alam semesta, aku bersyukur frekuensiku bertemu denganmu. Kamu adalah anomali terindah dalam realitaku."
+            </p>
+
+            <button onclick="revealMessage()" id="actionBtn" class="bg-gradient-to-r from-pink-600 to-purple-600 px-8 py-3 rounded-full font-semibold tracking-wide hover:shadow-[0_0_20px_rgba(219,39,119,0.5)] transition-all">
+                Buka Pesan Terenkripsi
+            </button>
+
+            <div id="secretMessage" class="hidden mt-8 text-pink-100 animate-fade-in">
+                <hr class="border-white/10 mb-6">
+                <p class="text-sm uppercase tracking-widest text-pink-400 mb-2">Pesan Arsitek:</p>
+                <p class="text-xl font-light">Selamat Hari Valentine. Mari terus membangun ruang dan waktu kita sendiri.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- Particle System Logic ---
+        let particles = [];
+
+        function setup() {
+            let canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('canvas-container');
+            for (let i = 0; i < 100; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function draw() {
+            background(10, 10, 10, 50); // Fade effect
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+                p.connect(particles);
+            });
+        }
+
+        class Particle {
+            constructor() {
+                this.pos = createVector(random(width), random(height));
+                this.vel = createVector(random(-0.5, 0.5), random(-0.5, 0.5));
+                this.size = random(2, 4);
+            }
+
+            update() {
+                this.pos.add(this.vel);
+                if (this.pos.x > width || this.pos.x < 0) this.vel.x *= -1;
+                if (this.pos.y > height || this.pos.y < 0) this.vel.y *= -1;
+                
+                // Mouse interaction
+                let mouseDist = dist(mouseX, mouseY, this.pos.x, this.pos.y);
+                if (mouseDist < 100) {
+                    let force = createVector(this.pos.x - mouseX, this.pos.y - mouseY);
+                    force.normalize();
+                    this.pos.add(force);
+                }
+            }
+
+            draw() {
+                noStroke();
+                fill(255, 100, 150, 150);
+                circle(this.pos.x, this.pos.y, this.size);
+            }
+
+            connect(pts) {
+                pts.forEach(p => {
+                    let d = dist(this.pos.x, this.pos.y, p.pos.x, p.pos.y);
+                    if (d < 120) {
+                        stroke(255, 100, 150, map(d, 0, 120, 50, 0));
+                        line(this.pos.x, this.pos.y, p.pos.x, p.pos.y);
+                    }
+                });
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+
+        // --- Interaction Logic ---
+        function revealMessage() {
+            const btn = document.getElementById('actionBtn');
+            const msg = document.getElementById('secretMessage');
+            btn.style.display = 'none';
+            msg.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
